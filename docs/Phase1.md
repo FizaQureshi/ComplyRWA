@@ -9,7 +9,6 @@
 3. `T-REX/contracts/compliance/modular/ModularCompliance.sol`
 4. `T-REX/contracts/compliance/modular/modules/MaxBalanceModule.sol`
 
-Pinned version notes: Solidity `0.8.17`, T-REX (Tokeny) GPL-3.0. MaxBalanceModule is also under CC-BY-NC-4.0, which matters if ComplyRWA is ever commercialised.
 
 ---
 

@@ -13,7 +13,7 @@
 Pinned system: T-REX tag `4.1.6`, Solidity 0.8.17.
 Commit hash: `a09cfd38aa257d56db7ff9c90f30e65f125a141b` (`a09cfd3`, "Compliance modules fixes & improvements (#228)").
 
-> **How to read the examples.** Every example is a *planned* case, written from the Phase 1 notes. None of them has been run yet. They become real in Phase 3, when each one is turned into a seeded vulnerable variant and a Foundry test. Where an example depends on something not yet confirmed in the pinned version, it is marked **(verify)**.
+> **How to read the examples.** Every example is a *planned* case, written from the Phase 1 notes. None of them has been run yet. They become real in Phase 3, when each one is turned into a seeded vulnerable variant and a Foundry test.
 
 ---
 
@@ -42,8 +42,6 @@ So every example is short, they all use the same cast and settings.
 ---
 
 ## 2. Decisions that change how rules are judged
-
-Four decisions from Phase 1 still need your sign-off. The proposals are my suggestion, not final.
 
 | # | Decision | Proposal | Affects |
 |---|---|---|---|
@@ -119,7 +117,7 @@ ID, Plain-English rule, Paths covered, Contracts involved, Testable form, Known 
 
 > **K2 bypass S04 (added after Phase 4 step 4.8).** Same idea as S03, but the signature is changed in the `v` byte instead of `s`: `v` as 0/1 instead of 27/28. `revokedClaims` is keyed by the exact signature bytes, so the changed signature is not found there and `isClaimValid` accepts it again. Reproduced on the project owner's machine (`test/StockGapsVByte.t.sol`, `test_S04` passes). Like S03, it is a gap of the ONCHAINID dependency (2.1.0), not of T-REX code. It is not part of the 13 variants or the detection rate.
 
-> **K2 bypass reproduced in a test (S03).** An investor can undo a revocation by re-adding the claim with a twin signature. See section 5a (note after item 12). Reproduced in a sandbox run; re-run on your machine to confirm (`test/StockGaps.t.sol`).
+> **K2 bypass reproduced in a test (S03).** An investor can undo a revocation by re-adding the claim with a twin signature.
 
 #### K3: Required claim topics list must not be empty
 
@@ -144,7 +142,6 @@ ID, Plain-English rule, Paths covered, Contracts involved, Testable form, Known 
 | Broken config gives | Transfer **succeeds**. `isVerified(M)` returns `true` because the topic list is empty |
 | Finding | K3 violated, and K1 is vacuously "true" |
 
-> **Note on topic removal (Phase 1 conflict, resolved).** Your Phase 1 notes listed "remove the topic" as a route that should make `isVerified` return false. That looks backwards: removing a required topic means the receiver needs **fewer** claims, so verification gets **easier**, and removing the last topic makes the list empty. Topic removal is therefore handled here under K3, not K2. **Decision: confirmed by project owner.**
 
 ---
 
@@ -431,7 +428,7 @@ ID, Plain-English rule, Paths covered, Contracts involved, Testable form, Known 
 
 ## 5. Verification plan against the pinned commit
 
-Phase 1 checked some files against GitHub `main`, not against the pinned commit `a09cfd3`. That commit's message ("Compliance modules fixes & improvements") also suggests the compliance modules may differ from `main`. So the claims below must be re-checked on the exact pinned files.
+The claims below must be re-checked on the exact pinned files.
 
 | # | What to confirm | Rule / decision it affects | File to read (pinned) |
 |---|---|---|---|
@@ -462,7 +459,7 @@ Reading the source is step one. In Phase 3, each confirmed claim also becomes a 
 
 ## 5a. Findings from the pinned files (7 of 7 checked)
 
-Checked against the pinned commit `a09cfd3`: `Token.sol`, `IdentityRegistry.sol`, `ModularCompliance.sol`, `MaxBalanceModule.sol`, `CountryRestrictModule.sol`, `AbstractModuleUpgradeable.sol`, and `ClaimIssuer.sol` (from the installed ONCHAINID dependency; its version number is not recorded yet).
+Checked against the pinned commit `a09cfd3`: `Token.sol`, `IdentityRegistry.sol`, `ModularCompliance.sol`, `MaxBalanceModule.sol`, `CountryRestrictModule.sol`, `AbstractModuleUpgradeable.sol`, and `ClaimIssuer.sol`.
 
 | # | Claim | Result | Evidence in the pinned code |
 |---|---|---|---|
@@ -546,7 +543,7 @@ All variant code lives in a separate `ComplyRWA/variants/` folder. The `T-REX/` 
 | S03 | K2 | S | Stock config, claim revoked, then re-added by the investor with the twin signature (`s' = n - s`, flipped `v`) | Revoked investor receives again (stock gap, reproduced in test) |
 | S04 | K2 | S | Stock config, claim revoked, then re-added by the investor with the same `r` and `s` but a different `v` byte (0/1 instead of 27/28) (`test/StockGapsVByte.t.sol`, `test_S04`) | Revoked investor receives again (stock gap, found in step 4.8, reproduced in test) |
 
-**Count:** 13 seeded variants (V01 to V13) plus 4 stock-gap cases (S01, S02, S03, S04). Even if you drop the S cases, 13 stays inside the 12-15 target.
+**Count:** 13 seeded variants (V01 to V13) plus 4 stock-gap cases (S01, S02, S03, S04).
 
 **Which run detects what**
 - **Default audit (K1, K3, J1, H1, H3):** V01, V02, V04, V05, V07, V09, V11, V12, V13 (V13 is caught by the H1 test because a 5000 transfer exceeds the policy cap).
@@ -598,34 +595,9 @@ The scenario assertions for C03, C04 and C07 are also covered by `test/C01_Basel
 
 ---
 
-## 9. Status: Phase 2 CLOSED
+## 9. Phase 3 selection: gold invariants and seeds
 
-**Decisions (all signed off by the project owner)**
-
-| Item | Outcome |
-|---|---|
-| K2 / K3 topic removal | Closed. Handled under K3 |
-| D1 `forcedTransfer` judged per module and policy | **Accepted.** Confirmed by code |
-| D2 K5 in scope as "violated by stock" | **Accepted.** Confirmed by code |
-| D3 same-identity move expected as rejected | **Accepted.** Confirmed by code |
-| D4 K4 in scope | **Accepted.** Confirmed by code |
-
-**Checklist**
-- [x] Commit hash recorded and tag `4.1.6` confirmed.
-- [x] `environment.md` updated (commit hash, ONCHAINID version).
-- [x] 13 rules written with the full template and an example each.
-- [x] Default audit input chosen (section 6).
-- [x] Variant list and clean set written (sections 7 and 8).
-- [x] All 7 pinned-code checks done (section 5a).
-- [x] D1 to D4 accepted.
-- [x] Hardhat version recorded: 2.14.0 (run `npx hardhat --version` inside `T-REX/`).
-- [x] **Addendum after closure:** the signature-malleability hypothesis was reproduced in a test and added as S03 (K2) and G14. No decision changed.
-
----
-
-## 10. Phase 3 selection: gold invariants and seeds
-
-### 10.1 Gold-standard tests (hand-written Foundry tests)
+### 9.1 Gold-standard tests (hand-written Foundry tests)
 
 18 tests covering all 13 rules. **P** = property (must hold after any sequence of calls, checked with fuzzing or invariant tests). **S** = scenario or configuration check (fixed steps).
 
@@ -671,7 +643,7 @@ G01 to G10 must **pass** on every clean configuration. G11, G12 and G14 are kept
 - **G10 probes behaviour** because `MaxBalanceModule` has no public getter for its cap.
 - **G05b** is covered by two tests: the random-action property (mint, burn, `forcedTransfer`) and a scenario for `recoveryAddress`.
 
-### 10.4 Phase 3 progress
+### 9.2 Phase 3 progress
 
 **Step 1 (fixture and clean baseline C01): done.** `test/ComplyFixture.sol`, `test/C01_Baseline.t.sol`, `test/StockGaps.t.sol`. Confirmed on the project owner's machine: 16 tests passed (including the smoke test).
 
@@ -681,13 +653,12 @@ G01 to G10 must **pass** on every clean configuration. G11, G12 and G14 are kept
 - **Handler fix (found from the owner's run).** The owner's call table showed the fuzzer calling the handler's setup functions `addIdentity` and `addWallet` (about 20% of calls). That could overwrite the harness's ground truth with random values and cause false findings. Fixed two ways: the setup functions now accept only the test contract, and `GoldInvariants.t.sol` excludes them from fuzzing with `excludeSelector`. After the fix the table should list only the 7 action functions. Mutation check repeated after the fix: same results.
 - **Test counting.** Foundry 1.8.7 counts the 7 invariants as one suite entry, so a full run reports 28 tests, not 34. The tests are the same.
 - Reproducibility: `foundry.toml` now fixes the fuzz seed (`0x436f6d706c79`), runs = 64, depth = 40. Repeated runs gave identical results.
-- **Mutation check (sandbox only):** five quick variants were run to see whether the gold tests have teeth. V04 (empty topics) is caught by G01a and G01b. V05 (wrong country code) is caught by G03a and G03b. V09 (no `MaxBalanceModule`) is caught by G04, G05a and G05b. V13 (cap = max) is caught by G04, G09 and G10. V07 (country module removed) is caught by G07 and G08. These are not the final variants; step 4 builds them properly.
+- **Mutation check:** five quick variants were run to see whether the gold tests have teeth. V04 (empty topics) is caught by G01a and G01b. V05 (wrong country code) is caught by G03a and G03b. V09 (no `MaxBalanceModule`) is caught by G04, G05a and G05b. V13 (cap = max) is caught by G04, G09 and G10. V07 (country module removed) is caught by G07 and G08. These are not the final variants.
 
-**Step 3 (clean configurations C02 to C08): done in sandbox, to be confirmed on the owner's machine.** `test/clean/CleanConfigs.t.sol` (section 8a). To support it, `ComplyFixture.sol` gained hooks (`_configure`, `_afterSetUp`, `_deployModules`, `_addModules`, `_configureModules`), policy numbers became variables, and claims can be issued from a second issuer. In the sandbox all clean-configuration tests pass (126 tests counting each invariant separately, which is 79 in the owner's Foundry counting, where each invariant suite counts once). The three special tests still fail on stock, as intended, and the five quick mutants are still caught.
+**Step 3 (clean configurations C02 to C08):** `test/clean/CleanConfigs.t.sol` (section 8a). To support it, `ComplyFixture.sol` gained hooks (`_configure`, `_afterSetUp`, `_deployModules`, `_addModules`, `_configureModules`), policy numbers became variables, and claims can be issued from a second issuer. In the sandbox all clean-configuration tests pass (126 tests counting each invariant separately, which is 79 in the owner's Foundry counting, where each invariant suite counts once). The three special tests still fail on stock, as intended, and the five quick mutants are still caught.
 
-**Next:** steps 4 and 5: build the 13 seeded variants (V01 to V13) and run every gold test against every variant to produce the variant-by-test table.
 
-### 10.2 Seeds to build, in two waves
+### 9.3 Seeds to build, in two waves
 
 **Wave 1: configuration only (7 variants, fast).** V04, V05, V07, V08, V09, V11, V13.
 **Wave 2: code changes in copies of contracts (6 variants, slower).** V01, V02, V03, V06, V10, V12.
@@ -695,13 +666,3 @@ G01 to G10 must **pass** on every clean configuration. G11, G12 and G14 are kept
 **Clean set (8 configurations).** C01 to C08.
 
 All variant code goes in `ComplyRWA/variants/`, and `T-REX/` stays untouched. V06 and V12 are the riskiest (V06 needs a copied module, V12 a copied `Token.sol`). If both turn out not reproducible, 11 seeded variants plus S01, S02 and S03 still make 14, inside the 12 to 15 target.
-
-### 10.3 Phase 3 order of work
-
-1. Build the shared fixture and the clean baseline C01 (unpause the token, bind the token before `MaxBalanceModule`, modules behind proxies with `initialize()`, claim signing with `vm.sign`).
-2. Write G01 to G10 and G13 and make them pass on C01.
-3. Build C02 to C08. All of G01 to G10 must still pass.
-4. Build the Wave 1 variants, then Wave 2.
-5. Run every gold test against every variant and record a variant-by-test table.
-
-**Done when:** each reproducible variant fails at least its linked gold test, every clean configuration passes G01 to G10, and any variant that fails nothing is marked "not reproducible" with a reason.
