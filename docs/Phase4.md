@@ -2,8 +2,6 @@
 
 **Goal of Phase 4:** build the pipeline that turns an issuer's plain-English policy into executable Foundry tests, filters them, runs them on every configuration, and explains what failed.
 
-**Status:** Phase 4 is COMPLETE. Steps 4.0 to 4.8 are done. Section 12 lists a few small open items that do not change any result.
-
 Pinned system: T-REX tag `4.1.6`, commit `a09cfd38aa257d56db7ff9c90f30e65f125a141b`, Solidity `0.8.17`, Foundry `1.8.7`, Halmos `0.3.3` (see `environment.md`).
 
 > **How to read this file.** Section 1 is the step list. Sections 2 to 8 cover steps 4.0 to 4.6 (section 2 step 4.0, section 3 step 4.1, section 4 step 4.2, section 5 step 4.3, section 6 step 4.4, section 7 step 4.5, section 8 step 4.6). Section 9 covers step 4.7 and section 10 covers step 4.8. Section 11 records the design decisions. Section 12 is the status and what comes next.
@@ -176,7 +174,7 @@ The 208 is the 63 clean gold tests plus the 145 variant tests. The 63 is the 79 
    - An invariants suite prints a header `<Wrapper> invariants:` followed by one line per invariant: `[PASS] invariant_X` or `[FAIL: reason] invariant_X`.
    - A failing invariant also prints a `[Sequence]` block with the shrunk call sequence (handler function, calldata, arguments). Step 4.6 (the explainer) can use this as the reproducible transaction sequence.
    - Failing invariant sequences are saved to `cache/invariant/failures`, which is why the executor deletes that folder before each run.
-2. **Fuzz-dependent cells reproduced exactly.** Because the fuzz seed is fixed in `foundry.toml` and does not depend on the contract name, even the fuzz-dependent cells (Phase 3 section 11.2) came out identical.
+2. **Fuzz-dependent cells reproduced exactly.** Because the fuzz seed is fixed in `foundry.toml` and does not depend on the contract name, even the fuzz-dependent cells came out identical.
 3. **Cosmetic message.** `make_table.py` prints "Wrote results/variant_table.csv ..." but the executor moves those files into the output folder. The real files are `table.csv` and `table.md` there.
 4. **Compile errors are all-or-nothing in one run.** One broken wrapper stops the whole forge run. Step 4.2 handles this by re-running candidates one at a time.
 
@@ -303,7 +301,7 @@ python pipeline/slicer.py --all
 python pipeline/slicer.py --rule K1
 ```
 
-### 5.3 Results (on the project owner's machine)
+### 5.3 Results
 
 | Check | Result |
 |---|---|
@@ -682,23 +680,8 @@ How to read it:
 - Cost of the generated tests covers generation only. The explainer adds about $0.0014 per finding on Haiku (step 4.6).
 - The time to write the hand-written tests and the variants by a person is not counted.
 
-### 10.7 Spend
 
-Step 4.8 cost $3.24 in paid calls (Haiku $0.2309, Sonnet $3.0107). The cached answers read again cost nothing. The ledger on the owner's machine shows $3.69 spent in total through step 4.8. About $16.3 of the $19.56 credit that was left at the start of step 4.8 remains.
-
-### 10.8 Problems met and fixes
-
-| # | Problem | Fix |
-|---|---|---|
-| 1 | The first live call failed with `No module named 'anthropic'`. No money was spent | It ran under a Python without the package. Running through the venv Python (`$PY`) works |
-| 2 | Progress lines did not appear until the end of a run | Git Bash holds Python output back. The runner now sets line buffering |
-| 3 | `calls.json` showed 15 s of model time after a replay of 21 cached answers | The cache read overwrote the original times. The runner now takes the original time from the ledger. The real time was 797 s |
-| 4 | Sonnet answers with invalid JSON (a stray `}`) | One retry per invalid answer, same rule for both models. The first-run numbers stay official |
-| 5 | Haiku was cut off at 12,000 tokens on C02 in r2 | The retry rule covered it. The limit was not raised, so no cached answer changed |
-| 6 | The first Haiku answer reported S03 on a clean target, which the scorer counted as a false positive, and would also have credited V03 | The adjusted rows ignore stock-gap findings (rule in 10.2) |
-| 7 | `--code-set` changes the prompt, so every r2 call is a new paid call | Expected. r2 is a separate batch |
-
-### 10.9 Limits
+### 10.7 Limits
 
 1. The review sees the code of its own target, so detection here is easier than for blind testing. It is not a fair measure of a real audit with no hint of where to look.
 2. One author wrote the variants, the gold tests, the prompts, the keywords and the triage labels. The triage was done after seeing the answers and is not independent. The Phase 5 evaluator should check `results/review_triage.md`.
@@ -708,7 +691,7 @@ Step 4.8 cost $3.24 in paid calls (Haiku $0.2309, Sonnet $3.0107). The cached an
 6. The prompt and the inputs are frozen. Any change makes every call new and paid, because the cache key covers the prompt text.
 7. r2 changed the input and was not repeated, so a difference between r1 and r2 mixes the input change with noise. The token-binding result rests on one run with the code shown (r2) against two runs without it (r1 and r1b).
 
-### 10.10 How to reproduce
+### 10.8 How to reproduce
 
 ```
 python pipeline/test_review.py                                   18 offline checks
@@ -757,16 +740,4 @@ Use `--model sonnet` for Sonnet. A live run costs about $0.08 (Haiku) or $0.95 (
 23. **Every review run has its own money limit** in the runner (default $0.40 for Haiku and $3.00 for Sonnet), inside the session cap of decision 14.
 
 ---
-
-## 12. Status and next
-
-- [x] 4.0 Cfg contracts importable, manifest written and checked
-- [x] 4.1 Executor reproduces the Phase 3 table
-- [x] 4.2 Validity filter: gold 16 KEEP / 2 VACUOUS / 0 REJECT, bad tests rejected
-- [x] 4.3 Code slicer: 13 rule slices, no comments, 11% to 35% of the full source
-- [x] 4.4 LLM interface and prompts: mock, replay, live, cache, ledger, cap
-- [x] 4.5 Generator: 10 rules, Haiku and Sonnet each 32 of 40 KEEP (80%), 12 of 13 variants, 0 REJECT
-- [x] 4.6 Explainer: 12 findings pass the automatic checks (known limits in 8.5)
-- [x] 4.7 End-to-end demo script: policy input, generated property, executed test, counterexample, audit report
-- [x] 4.8 LLM-only review baseline: both models on all 21 targets in three runs (r1, r1b, r2). Detection 13 of 13 for Haiku and 13 of 13 after one retry for Sonnet (r1 and r1b). False alarms after triage 1 of 8 for Haiku and 0 of 8 for Sonnet. Three-way table written (section 10)
 

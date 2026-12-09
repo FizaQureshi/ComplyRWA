@@ -41,7 +41,7 @@ Phase 3 started from three lists written in Phase 2:
 - **Special rules:** K4, K5, J4 (known exception) and the K2 twin-signature case.
 - **Variant plan:** V01 to V13 (13 seeded variants) plus stock gaps S01 to S03 (S04 was added later, after Phase 4 step 4.8).
 - **Clean plan:** C01 to C08.
-- **Decisions D1 to D4**, all accepted:
+- **Decisions D1 to D4**:
   - D1: `forcedTransfer` is judged per module and per policy.
   - D2: K5 (revoked sender can still send) is in scope as "violated by stock".
   - D3: moving 500 tokens between two wallets of one identity (600 held, cap 1000) is *expected to be rejected*.

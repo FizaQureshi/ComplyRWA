@@ -12,15 +12,13 @@ Pinned system: T-REX tag `4.1.6`, commit `a09cfd38aa257d56db7ff9c90f30e65f125a14
  
 ## 1. Phase 5 build order
  
-| Step | What | Owner | State |
-|---|---|---|---|
-| 5.1 | MVP: web interface on top of `pipeline/demo.py` | Member 2 | **Done** |
-| 5.2 | Three-way benchmark (hand-written tests, generated tests, LLM-only review) | Member 3 (write-up) | Numbers done in Phase 4 (section 10.6). Write-up in the evaluation report |
-| 5.3 | Independent evaluation (at least one person outside the team) | Member 3 | In the evaluation report |
-| 5.4 | Short evaluation report | Member 3 | Written by Member 3 |
-| 5.5 | Five-minute customer demo | All three | The page is ready. Script and recording: Member 3 with Members 1 and 2 |
- 
-This file documents step 5.1 only. Steps 5.2 to 5.5 are written up by their owners.
+| Step | What |
+|---|---|
+| 5.1 | MVP: web interface on top of `pipeline/demo.py` |
+| 5.2 | Three-way benchmark (hand-written tests, generated tests, LLM-only review) |
+| 5.3 | Independent evaluation (at least one person outside the team) |
+| 5.4 | Short evaluation report |
+| 5.5 | Five-minute customer demo |
  
 ---
  
